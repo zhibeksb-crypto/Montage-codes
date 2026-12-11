@@ -628,8 +628,16 @@ def place_sub(geo, pt, ch):
     return {"scale": 0.76, "lines": lines, "top": SAFE_B - h + 34, "where": "МӘСЕЛЕ", "issue": True}
 
 
+def el_image(pt, el):
+    """Плашка/CTA мәтіннен салынады; "img" берілсе — дайын PNG (схема, иллюстрация)."""
+    if el.get("img"):
+        from PIL import Image
+        return Image.open(el["img"]).convert("RGBA")
+    return pt.render_plate(el["text"], el.get("kind", "plate"))
+
+
 def place_plate(geo, pt, el):
-    img = pt.render_plate(el["text"], el.get("kind", "plate"))
+    img = el_image(pt, el)
     w, h = img.size
     hd = geo.head_span(el["s"], el["e"])
     top_lim = SAFE_T + 10 - 20
@@ -765,7 +773,7 @@ class Compositor:
         for i, el in enumerate(e.get("elements", [])):
             if el["s"] <= t <= el["e"]:
                 lay = el["_lay"]
-                rgb, a = self._rgba(("el", i), lambda el=el: self.pt.render_plate(el["text"], el.get("kind", "plate")))
+                rgb, a = self._rgba(("el", i), lambda el=el: el_image(self.pt, el))
                 k = ease((t - el["s"]) / 0.25) * (1 - ease((t - el["e"] + 0.2) / 0.2))
                 x = int(540 - a.shape[1] / 2)
                 self.blend(frame, rgb, a, x, int(lay["top"] + (1 - k) * 24), k)
