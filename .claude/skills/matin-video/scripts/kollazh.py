@@ -12,7 +12,10 @@ art түрлері:
   {"type": "fork", "a": "ЖОБА", "b": "СІЗДІКІ"}       — папка көшірмесі
   {"type": "stamp", "icon": "code", "t": "КОД", "stamp": "КЕРЕК ЕМЕС"}
   {"type": "button", "t": "Подробнее"}                — батырма + көрсеткі
-icon: code, chat, clapper, folder, robot, browser, app, phone, star
+icon: code, chat, clapper, folder, robot, browser, app, phone, star,
+      oil, people, chart, money, water, sea, ship, mountain, sun, wind, h2, train, crane,
+      factory, pipe, plane, dome, camel, fish, shop, grad, door, office
+"watermark" (жоспардың жоғарғы деңгейінде): Instagram аты, жоғарғы оң бұрышта.
 "at": сол сөз айтылғанда карточка шығады (сөздің басы жеткілікті).
 """
 import math, os, random
@@ -317,7 +320,220 @@ def icon(name, s=150):
             a = -math.pi / 2 + i * math.pi / 5
             pts += [75 * k + r * k * math.cos(a), 78 * k + r * k * math.sin(a)]
         d.polygon(pts, fill=(238, 190, 60), outline=(150, 110, 30))
+    elif name in EXTRA_ICONS:
+        EXTRA_ICONS[name](d, R, k, s)
     return img
+
+
+# --- өңір тақырыбына қосымша иконкалар (мұнай, су, порт, туризм, энергия ...)
+DARK = (40, 38, 36)
+BLUE = (70, 130, 180)
+LBLUE = (130, 190, 225)
+SAND = (214, 170, 110)
+GREEN = (110, 165, 95)
+
+
+def _oil(d, R, k, s):
+    d.polygon(R(75, 10, 40, 130, 52, 130, 75, 40, 98, 130, 110, 130), fill=DARK)
+    for y in (60, 85, 110):
+        d.line(R(75 - (y - 10) * 0.29, y, 75 + (y - 10) * 0.29, y), fill=DARK, width=int(5 * k))
+    d.rectangle(R(28, 128, 122, 138), fill=DARK)
+    d.polygon(R(112, 70, 104, 92, 112, 100, 120, 92), fill=(30, 28, 26))
+    d.ellipse(R(103, 84, 121, 102), fill=(30, 28, 26))
+
+
+def _people(d, R, k, s):
+    for cx, sc, col in ((45, 0.8, (150, 144, 136)), (105, 0.8, (150, 144, 136)), (75, 1.0, ORANGE)):
+        r = 16 * sc
+        d.ellipse(R(cx - r, 40 - r * 1.2 + (1 - sc) * 30, cx + r, 40 + r * 0.8 + (1 - sc) * 30), fill=col)
+        d.rounded_rectangle(R(cx - 26 * sc, 70 + (1 - sc) * 30, cx + 26 * sc, 135), int(18 * k * sc), fill=col)
+
+
+def _chart(d, R, k, s):
+    d.line(R(18, 18, 18, 132, 136, 132), fill=DARK, width=int(6 * k))
+    for i, h in enumerate((30, 52, 74, 100)):
+        d.rectangle(R(30 + i * 26, 128 - h, 50 + i * 26, 128), fill=[(150, 144, 136), (150, 144, 136), ORANGE, RED][i])
+    d.line(R(30, 86, 62, 66, 88, 72, 128, 26), fill=GREEN, width=int(6 * k))
+    d.polygon(R(130, 18, 112, 24, 126, 38), fill=GREEN)
+
+
+def _money(d, R, k, s):
+    for i in range(4):
+        d.ellipse(R(22, 104 - i * 16, 90, 128 - i * 16), fill=(206, 160, 60), outline=(150, 110, 30), width=int(3 * k))
+    d.rounded_rectangle(R(66, 40, 140, 120), int(8 * k), fill=GREEN, outline=(70, 110, 60), width=int(3 * k))
+    d.text((103 * k, 80 * k), "₸", font=oswald(54 * k), fill=(246, 240, 228), anchor="mm")
+
+
+def _water(d, R, k, s):
+    d.polygon(R(75, 8, 38, 80, 112, 80), fill=BLUE)
+    d.ellipse(R(36, 52, 114, 132), fill=BLUE)
+    d.ellipse(R(52, 78, 70, 106), fill=LBLUE)
+
+
+def _sea(d, R, k, s):
+    d.ellipse(R(90, 16, 130, 56), fill=(238, 190, 60))
+    for i in range(3):
+        y = 70 + i * 24
+        pts = [(x, y + 8 * math.sin(x / 12.0 + i)) for x in range(8, 145, 6)]
+        d.line([(int(x * k), int(yy * k)) for x, yy in pts], fill=[BLUE, LBLUE, BLUE][i], width=int(9 * k))
+
+
+def _ship(d, R, k, s):
+    d.polygon(R(10, 92, 140, 92, 122, 126, 26, 126), fill=RED)
+    for j, c in enumerate(((60, 96, 140), ORANGE, GREEN, (60, 96, 140))):
+        d.rectangle(R(24 + j * 26, 66, 48 + j * 26, 90), fill=c, outline=DARK, width=int(2 * k))
+    for j, c in enumerate((ORANGE, (60, 96, 140))):
+        d.rectangle(R(50 + j * 26, 42, 74 + j * 26, 64), fill=c, outline=DARK, width=int(2 * k))
+    d.rectangle(R(112, 40, 130, 90), fill=(240, 236, 226), outline=DARK, width=int(2 * k))
+    pts = [(x, 132 + 4 * math.sin(x / 8.0)) for x in range(4, 148, 6)]
+    d.line([(int(x * k), int(y * k)) for x, y in pts], fill=BLUE, width=int(6 * k))
+
+
+def _mountain(d, R, k, s):
+    d.polygon(R(70, 132, 104, 26, 146, 132), fill=(236, 226, 206), outline=(150, 120, 90))
+    d.polygon(R(4, 132, 44, 46, 88, 132), fill=(244, 236, 220), outline=(150, 120, 90))
+    for y, c in ((70, (214, 150, 110)), (92, SAND), (114, (196, 120, 80))):
+        d.line(R(4 + (132 - y) * 0.465 + 3, y, 88 - (132 - y) * 0.512 - 3, y), fill=c, width=int(9 * k))
+        d.line(R(70 + (132 - y) * 0.32 + 3, y + 6, 146 - (132 - y) * 0.40 - 3, y + 6), fill=c, width=int(9 * k))
+    d.line(R(0, 134, 150, 134), fill=(176, 128, 84), width=int(6 * k))
+
+
+def _sun(d, R, k, s):
+    for i in range(12):
+        a = i * math.pi / 6
+        d.line([(int((75 + 44 * math.cos(a)) * k), int((75 + 44 * math.sin(a)) * k)),
+                (int((75 + 66 * math.cos(a)) * k), int((75 + 66 * math.sin(a)) * k))], fill=(226, 160, 40), width=int(8 * k))
+    d.ellipse(R(38, 38, 112, 112), fill=(238, 190, 60), outline=(200, 140, 40), width=int(4 * k))
+
+
+def _wind(d, R, k, s):
+    d.polygon(R(72, 60, 78, 60, 84, 142, 66, 142), fill=(150, 160, 166))
+    for a0 in (-90, 30, 150):
+        a = math.radians(a0)
+        tip = (75 + 62 * math.cos(a), 55 + 62 * math.sin(a))
+        sd = (75 + 14 * math.cos(a + 1.2), 55 + 14 * math.sin(a + 1.2))
+        d.polygon([(int(75 * k), int(55 * k)), (int(sd[0] * k), int(sd[1] * k)), (int(tip[0] * k), int(tip[1] * k))],
+                  fill=(240, 236, 226), outline=DARK)
+    d.ellipse(R(68, 48, 82, 62), fill=DARK)
+
+
+def _h2(d, R, k, s):
+    d.ellipse(R(12, 12, 138, 138), fill=GREEN, outline=(70, 110, 60), width=int(5 * k))
+    d.text((70 * k, 78 * k), "H", font=oswald(78 * k), fill=(246, 240, 228), anchor="mm")
+    d.text((104 * k, 100 * k), "2", font=oswald(40 * k), fill=(246, 240, 228), anchor="mm")
+
+
+def _train(d, R, k, s):
+    d.rounded_rectangle(R(26, 16, 124, 112), int(16 * k), fill=(60, 96, 140))
+    d.rectangle(R(38, 30, 112, 62), fill=LBLUE)
+    d.ellipse(R(38, 80, 56, 98), fill=(238, 190, 60))
+    d.ellipse(R(94, 80, 112, 98), fill=(238, 190, 60))
+    d.line(R(42, 112, 26, 140), fill=DARK, width=int(6 * k))
+    d.line(R(108, 112, 124, 140), fill=DARK, width=int(6 * k))
+    d.line(R(34, 128, 116, 128), fill=DARK, width=int(5 * k))
+
+
+def _crane(d, R, k, s):
+    d.rectangle(R(30, 20, 42, 136), fill=ORANGE)
+    d.rectangle(R(20, 20, 140, 32), fill=ORANGE)
+    d.line(R(120, 32, 120, 78), fill=DARK, width=int(3 * k))
+    d.rectangle(R(100, 78, 140, 102), fill=(60, 96, 140), outline=DARK, width=int(2 * k))
+    d.rectangle(R(60, 112, 100, 136), fill=RED, outline=DARK, width=int(2 * k))
+    d.rectangle(R(100, 112, 140, 136), fill=GREEN, outline=DARK, width=int(2 * k))
+
+
+def _factory(d, R, k, s):
+    d.polygon(R(10, 136, 10, 70, 46, 90, 46, 70, 82, 90, 82, 70, 140, 70, 140, 136), fill=(150, 144, 136))
+    d.rectangle(R(104, 18, 120, 70), fill=(120, 114, 108))
+    for i in range(3):
+        d.rectangle(R(22 + i * 36, 104, 42 + i * 36, 122), fill=LBLUE)
+    d.polygon(R(66, 30, 56, 48, 76, 48), fill=BLUE)
+    d.ellipse(R(54, 40, 78, 64), fill=BLUE)
+
+
+def _pipe(d, R, k, s):
+    d.rectangle(R(10, 50, 90, 76), fill=(150, 160, 166), outline=DARK, width=int(3 * k))
+    d.rectangle(R(64, 50, 90, 120), fill=(150, 160, 166), outline=DARK, width=int(3 * k))
+    d.rectangle(R(4, 44, 16, 82), fill=(120, 128, 134))
+    d.rectangle(R(58, 112, 96, 124), fill=(120, 128, 134))
+    d.ellipse(R(70, 128, 84, 146), fill=BLUE)
+    d.ellipse(R(100, 18, 136, 54), fill=RED)
+    d.rectangle(R(114, 54, 122, 64), fill=DARK)
+
+
+def _plane(d, R, k, s):
+    d.polygon(R(10, 80, 130, 64, 144, 72, 130, 82, 12, 90), fill=(240, 236, 226), outline=DARK)
+    d.polygon(R(62, 74, 96, 30, 108, 30, 90, 74), fill=(60, 96, 140))
+    d.polygon(R(62, 84, 96, 128, 108, 128, 90, 82), fill=(60, 96, 140))
+    d.polygon(R(10, 82, 6, 56, 20, 56, 30, 80), fill=RED)
+
+
+def _dome(d, R, k, s):
+    d.rectangle(R(30, 76, 120, 136), fill=(236, 230, 214), outline=(150, 144, 136), width=int(3 * k))
+    d.pieslice(R(36, 30, 114, 108), 180, 360, fill=(60, 140, 140))
+    d.line(R(75, 30, 75, 12), fill=(206, 160, 60), width=int(4 * k))
+    d.ellipse(R(70, 6, 80, 16), fill=(206, 160, 60))
+    d.pieslice(R(60, 100, 90, 136), 180, 360, fill=DARK)
+    d.rectangle(R(60, 116, 90, 136), fill=DARK)
+
+
+def _camel(d, R, k, s):
+    c = SAND
+    d.ellipse(R(30, 56, 110, 100), fill=c)
+    d.ellipse(R(44, 36, 70, 70), fill=c)
+    d.ellipse(R(74, 40, 100, 70), fill=c)
+    d.polygon(R(104, 76, 118, 34, 128, 34, 116, 82), fill=c)
+    d.ellipse(R(112, 24, 142, 44), fill=c)
+    for x in (38, 54, 86, 100):
+        d.rectangle(R(x, 92, x + 8, 136), fill=c)
+    d.ellipse(R(130, 28, 136, 34), fill=DARK)
+
+
+def _fish(d, R, k, s):
+    d.ellipse(R(16, 46, 116, 106), fill=(232, 130, 100))
+    d.polygon(R(108, 76, 144, 46, 144, 106), fill=(232, 130, 100))
+    d.ellipse(R(32, 64, 44, 76), fill=DARK)
+    for x in (60, 76, 92):
+        d.arc(R(x - 10, 56, x + 10, 96), 300, 60, fill=(200, 96, 70), width=int(3 * k))
+
+
+def _shop(d, R, k, s):
+    d.rectangle(R(20, 64, 130, 136), fill=(240, 236, 226), outline=DARK, width=int(3 * k))
+    for i in range(5):
+        d.pieslice(R(14 + i * 24, 44, 38 + i * 24, 76), 0, 180, fill=[RED, (240, 236, 226)][i % 2], outline=DARK)
+    d.rectangle(R(14, 30, 136, 60), fill=RED)
+    d.rectangle(R(34, 86, 70, 136), fill=(60, 96, 140))
+    d.rectangle(R(84, 86, 118, 114), fill=LBLUE)
+
+
+def _grad(d, R, k, s):
+    d.polygon(R(75, 26, 144, 56, 75, 86, 6, 56), fill=DARK)
+    d.rectangle(R(40, 66, 110, 106), fill=DARK)
+    d.line(R(128, 58, 128, 104), fill=(206, 160, 60), width=int(4 * k))
+    d.ellipse(R(122, 100, 134, 116), fill=(206, 160, 60))
+
+
+def _door(d, R, k, s):
+    d.rounded_rectangle(R(18, 14, 132, 136), int(10 * k), fill=(212, 166, 100), outline=DARK, width=int(4 * k))
+    d.line(R(75, 14, 75, 136), fill=DARK, width=int(4 * k))
+    d.line(R(18, 75, 132, 75), fill=DARK, width=int(4 * k))
+    for x, y in ((22, 18), (79, 18), (22, 79), (79, 79)):
+        d.rectangle(R(x + 4, y + 4, x + 48, y + 50), fill=LBLUE)
+    d.text((75 * k, 75 * k), "1", font=oswald(60 * k), fill=RED, anchor="mm")
+
+
+def _office(d, R, k, s):
+    d.rectangle(R(30, 14, 120, 138), fill=(150, 160, 166), outline=DARK, width=int(3 * k))
+    for i in range(5):
+        for j in range(3):
+            d.rectangle(R(42 + j * 26, 26 + i * 20, 58 + j * 26, 38 + i * 20), fill=LBLUE)
+    d.rectangle(R(62, 118, 88, 138), fill=DARK)
+
+
+EXTRA_ICONS = {"oil": _oil, "people": _people, "chart": _chart, "money": _money, "water": _water, "sea": _sea,
+               "ship": _ship, "mountain": _mountain, "sun": _sun, "wind": _wind, "h2": _h2, "train": _train,
+               "crane": _crane, "factory": _factory, "pipe": _pipe, "plane": _plane, "dome": _dome, "camel": _camel,
+               "fish": _fish, "shop": _shop, "grad": _grad, "door": _door, "office": _office}
 
 
 def card(ic, title, sub=None, seed=5, w=300, h=300, color=(222, 217, 205)):
@@ -719,4 +935,7 @@ class KollazhRenderer:
             self.draw_scene(fr, cur - 1, ptl["e"], 0, subs=False)
         dy = (1 - p) * (H - Y + 40)
         self.draw_scene(fr, cur, t, dy, subs=p >= 0.95)
+        if self.plan.get("watermark"):
+            wm = self.C(("wm",), lambda: note(self.plan["watermark"], 991, 46))
+            self.blend(fr, wm, W - 60 - wm[1].shape[1] / 2, 150, 0.92)
         return fr
