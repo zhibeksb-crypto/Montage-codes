@@ -1091,7 +1091,7 @@ def cmd_cover(a):
             f = pt.font(px, 900 if accent else 800)
         rows.append((txt, accent, f, px))
     total = sum(int(r[3] * 1.15) for r in rows)
-    y = 1640 - total
+    y = int(a.y) if a.y is not None else 1640 - total
     hd = geo.head(a.t)
     if hd and y < hd[3] + GAP:
         print("ЕСКЕРТУ: заголовок бетке жақын — --zoom кішірейт немесе басқа кадр таңда")
@@ -1105,7 +1105,8 @@ def cmd_cover(a):
         d = ImageDraw.Draw(img)
         d.text((114, y - 84), a.tag, font=f, fill=(255, 255, 255, 255))
     for txt, accent, f, px in rows:
-        d.text((90, y), txt, font=f, fill=(pt.acc if accent else (255, 255, 255)) + (255,),
+        tx = int((W - f.getlength(txt)) / 2) if a.center else 90
+        d.text((tx, y), txt, font=f, fill=(pt.acc if accent else (255, 255, 255)) + (255,),
                stroke_width=0 if accent else 2, stroke_fill=(0, 0, 0, 160))
         y += int(px * 1.15)
     os.makedirs(DIRS["out"], exist_ok=True)
@@ -1148,6 +1149,8 @@ def main():
     p.add_argument("--title", required=True)
     p.add_argument("--tag")
     p.add_argument("--zoom", type=float, default=1.0)
+    p.add_argument("--y", type=float, help="заголовоктың жоғарғы жолы (Y), әдепкі — төменде")
+    p.add_argument("--center", action="store_true", help="заголовокты ортаға туралау")
     a = ap.parse_args()
     {"check": cmd_check, "setup": cmd_setup, "prep": cmd_prep, "plan": cmd_plan, "sketch": cmd_sketch,
      "raskadrovka": cmd_sketch, "render": cmd_render, "frames": cmd_frames, "cover-candidates": cmd_cover_candidates,
