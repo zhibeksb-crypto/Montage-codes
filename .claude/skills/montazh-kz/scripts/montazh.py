@@ -1081,7 +1081,7 @@ def cmd_cover(a):
         if p.startswith("*"):
             lines.append((p.strip("*").upper(), True))
         else:
-            lines.append((p.strip(), False))
+            lines += [(q.strip(), False) for q in p.split("|") if q.strip()]  # "|" — жаңа жол
     rows = []
     for txt, accent in lines:
         px = 118 if accent else 74
