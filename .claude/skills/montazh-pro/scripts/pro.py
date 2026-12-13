@@ -1009,7 +1009,9 @@ def layout_report(edit, faces, geom, fix=True):
                 sz, bw, bh = behind_size(el["text"])
                 # голова перекрывает низ слова на ~130 px
                 y = top + 130 - bh
-                if y >= SAFE_T + 30:
+                if el.get("above"):  # целиком над головой, без перекрытия
+                    y = top - HEAD_GAP - bh
+                if y >= SAFE_T + (10 if el.get("above") else 30):
                     el["_y"] = int(y); break
             if fix and lower_zoom(el["s"], el["e"]):
                 continue
