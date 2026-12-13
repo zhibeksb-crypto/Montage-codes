@@ -1081,7 +1081,7 @@ def cmd_cover(a):
         if p.startswith("*"):
             lines.append((p.strip("*").upper(), True))
         else:
-            lines.append((p.strip(), False))
+            lines += [(x.strip(), False) for x in p.split("|") if x.strip()]
     rows = []
     for txt, accent in lines:
         px = 118 if accent else 74
